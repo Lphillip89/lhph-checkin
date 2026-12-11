@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LHPH Volunteer Check-In</title>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f7f5fb;
+  margin: 0;
+  padding: 20px;
+  color: #292238;
+}
+.container {
+  max-width: 520px;
+  margin: auto;
+  background: white;
+  padding: 22px;
+  border-radius: 14px;
+  box-shadow: 0 3px 15px #00000012;
+}
+h2 { color: #633b8f; text-align: center; }
+button {
+  background: #633b8f;
+  color: white;
+  border: 0;
+  padding: 13px;
+  border-radius: 8px;
+  width: 100%;
+  font-size: 16px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+#reader { width: 100%; margin-top: 15px; }
+#result {
+  margin-top: 20px;
+  padding: 15px;
+  border-radius: 9px;
+  background: #f2eef8;
+  display: none;
+}
+#status { margin-top: 12px; text-align: center; }
+.detail { margin: 9px 0; }
+</style>
+</head>
+
+<body>
+<div class="container">
+  <h2>LHPH Event Check-In</h2>
+  <p style="text-align:center">
+    Scan the attendee's registration QR code.
+  </p>
+
+  <div id="reader"></div>
+  <div id="status">Ready to scan.</div>
+
+  <div id="result">
+    <h3>Registration Details</h3>
+    <div id="details"></div>
+  </div>
+</div>
+
+<script>
+const MAKE_WEBHOOK =
+"https://hook.us2.make.com/frlx784nwkhpjvgeme0ktcugwjfacvez";
+
+let scanner;
+let processing = false;
+
+function extractSubmissionId(qrText) {
+  // Supports QR text containing "Submission: 12345"
+  const match = qrText.match(
+    /Submission\s*:\s*(\d+)/i
+  );
+
+  // Also supports a QR code containing only the ID
+  if (match) return match[1];
+
+  if (/^\d+$/.test(qrText.trim())) {
+    return qrText.trim();
+  }
+
+  return null;
+}
+
+async function lookupRegistration(qrText) {
+  const submissionId = extractSubmissionId(qrText);
+
+  if (!submissionId) {
+    document.getElementById("status").textContent =
+      "QR code does not contain a valid submission ID.";
+    return;
+  }
+
+  if (processing) return;
+  processing = true;
+
+  document.getElementById("status").textContent =
+    "Looking up registration...";
+
+  try {
+    const response = await fetch(MAKE_WEBHOOK, {
+      method: "POST",
+      headers: {
+        "Content-Type":
+          "application/x-www-form-urlencoded;charset=UTF-8"
+      },
+      body: new URLSearchParams({
+        submission_id: submissionId
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error("Make returned HTTP " + response.status);
+    }
+
+    const data = await response.json();
+
+    if (!data.success || !data.found) {
+      throw new Error("Registration not found.");
+    }
+
+    displayRegistration(data);
+
+    document.getElementById("status").textContent =
+      "Registration found successfully.";
+
+    await scanner.pause(true);
+
+  } catch (error) {
+    document.getElementById("status").textContent =
+      "Lookup error: " + error.message;
+  } finally {
+    processing = false;
+  }
+}
+
+function displayRegistration(data) {
+  const registration = data.registration || data;
+
+  const details = document.getElementById("details");
+  details.replaceChildren();
+
+  const fields = [
+    ["Name", registration.name],
+    ["Email", registration.email],
+    ["Phone", registration.phone],
+    ["Submission ID", registration.submission_id],
+    ["Event", registration.event],
+    ["Food", registration.ham],
+    ["Shoes", registration.shoes],
+    ["Toys", registration.toys],
+    ["Check-In", registration.checked_in ? "Already checked in" : "Not checked in"]
+  ];
+
+  fields.forEach(([label, value]) => {
+    if (value === undefined || value === null || value === "") return;
+
+    const line = document.createElement("div");
+    line.className = "detail";
+
+    const strong = document.createElement("strong");
+    strong.textContent = label + ": ";
+
+    line.append(strong, document.createTextNode(String(value)));
+    details.appendChild(line);
+  });
+
+  document.getElementById("result").style.display = "block";
+}
+
+function onScanSuccess(decodedText) {
+  lookupRegistration(decodedText);
+}
+
+scanner = new Html5QrcodeScanner("reader", {
+  fps: 10,
+  qrbox: { width: 250, height: 250 },
+  rememberLastUsedCamera: true
+});
+
+scanner.render(onScanSuccess);
+</script>
+</body>
+</html>
