@@ -1,48 +1,68 @@
 
-const SUPABASE_URL = "https://sebyzohqyttatlyyzwti.supabase.co";
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LHPH Registration Check-In</title>
+</head>
+<body>
 
-const SUPABASE_ANON_KEY = "YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY";
+  <h1>Loving Hearts & Praying Hands</h1>
+  <h2>Registration Check-In</h2>
 
-async function getLatestRegistration() {
+  <div id="connection">Connecting to Supabase...</div>
 
-  try {
+  <div id="registrationDetails">
+    Waiting for registration data...
+  </div>
 
-    const response = await fetch(
-      `${SUPABASE_URL}/rest/v1/registration_lookup?select=*&order=updated_at.desc&limit=1`,
-      {
-        method: "GET",
-        headers: {
-          "apikey": SUPABASE_ANON_KEY,
-          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
-        },
-        cache: "no-store"
+  <script>
+    const SUPABASE_URL =
+      "https://sebyzohqyttatlyyzwti.supabase.co";
+
+    const SUPABASE_ANON_KEY =
+      "sb_publishable_4E5bUe99DWVSETWmI5TaoA_DFnrtXMN";
+
+    async function getLatestRegistration() {
+      try {
+        const response = await fetch(
+          `https://sebyzohqyttatlyyzwti.supabase.co/functions/v1/latest-registration?select=*&order=updated_at.desc&limit=1`,
+          {
+            headers: {
+              "apikey": 'sb_publishable_4E5bUe99DWVSETWmI5TaoA_DFnrtXMN',
+              "Authorization": 'Bearer sb_publishable_4E5bUe99DWVSETWmI5TaoA_DFnrtXMN'
+            },
+            cache: "no-store"
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(await response.text());
+        }
+
+        const data = await response.json();
+
+        document.getElementById("connection").textContent =
+          "Connected to Supabase";
+
+        const display = document.getElementById("registrationDetails");
+
+        if (data.length > 0) {
+          display.textContent = JSON.stringify(data[0], null, 2);
+        } else {
+          display.textContent = "Waiting for registration data...";
+        }
+
+      } catch (error) {
+        document.getElementById("connection").textContent =
+          "Connection error: " + error.message;
       }
-    );
-
-    if (!response.ok) {
-      throw new Error(await response.text());
     }
 
-    const data = await response.json();
+    getLatestRegistration();
+    setInterval(getLatestRegistration, 3000);
+  </script>
 
-    if (data.length > 0) {
-      displayRegistration(data[0]);
-    } else {
-      document.getElementById("registrationDetails").textContent =
-        "Waiting for registration data...";
-    }
-
-  } catch (error) {
-
-    console.error("Supabase connection error:", error);
-
-    document.getElementById("connection").textContent =
-      "Connection error: " + error.message;
-
-  }
-}
-
-// Check Supabase every 3 seconds
-getLatestRegistration();
-setInterval(getLatestRegistration, 3000);
-
+</body>
+</html>
