@@ -26,11 +26,13 @@
     async function getLatestRegistration() {
       try {
         const response = await fetch(
-          `https://sebyzohqyttatlyyzwti.supabase.co/functions/v1/latest-registration?select=*&order=updated_at.desc&limit=1`,
+          `https://sebyzohqyttatlyyzwti.supabase.co/functions/v1/registration_lookup?select=*&order=updated_at.desc&limit=1`,
           {
+            method: "GET",
             headers: {
               "apikey":'sb_publishable_4E5bUe99DWVSETWmI5TaoA_DFnrtXMN',
-              "Authorization": 'Bearer sb_publishable_4E5bUe99DWVSETWmI5TaoA_DFnrtXMN'
+              "Authorization": 'Bearer sb_publishable_4E5bUe99DWVSETWmI5TaoA_DFnrtXMN',
+              "Content-Type": "application/json"
             },
             cache: "no-store"
           }
