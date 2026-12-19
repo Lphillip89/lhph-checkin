@@ -1,3 +1,70 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LHPH Registration Check-In</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f5f3fa;
+  padding: 25px;
+  color: #333;
+}
+
+.container {
+  max-width: 800px;
+  margin: auto;
+}
+
+h1 {
+  color: #61358b;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  margin-top: 20px;
+  box-shadow: 0 2px 8px #00000012;
+}
+
+.field {
+  padding: 12px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.field strong {
+  display: block;
+  color: #61358b;
+  margin-bottom: 5px;
+}
+
+#connection {
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Loving Hearts & Praying Hands</h1>
+<h2>Registration Check-In</h2>
+
+<div class="card">
+  <p id="connection">Connecting to Supabase...</p>
+  <p id="lastUpdate">Waiting for registration...</p>
+</div>
+
+<div class="card">
+  <h2>Latest Registration</h2>
+  <div id="registrationDetails">
+    Waiting for registration data...
+  </div>
 </div>
 
 </div>
@@ -114,5 +181,4 @@ setInterval(getLatestRegistration, 3000);
 
 </body>
 </html>
-
 
