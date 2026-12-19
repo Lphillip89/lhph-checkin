@@ -1,69 +1,118 @@
+</div>
 
-<!DOCTYPE html>
-<html>
-<head>
-  <title>LHPH Registration Check-In</title>
-</head>
-<body>
+</div>
 
+<script>
 
-  <h1>Loving Hearts & Praying Hands</h1>
-  <h2>Registration Check-In</h2>
+const SUPABASE_URL =
+"https://sebyzohqyttatlyyzwti.supabase.co";
 
-  <div id="connection">Connecting to Supabase...</div>
+const SUPABASE_ANON_KEY =
+"sb_publishable_4E5bUe99DWVSETWmI5TaoA_DFnrtXMN";
 
-  <div id="registrationDetails">
-    Waiting for registration data...
-  </div>
+let lastSubmission = null;
 
-  <script>
-    const SUPABASE_URL =
-      "https://sebyzohqyttatlyyzwti.supabase.co";
+async function getLatestRegistration() {
 
-    const SUPABASE_ANON_KEY =
-      "sb_publishable_4E5bUe99DWVSETWmI5TaoA_DFnrtXMN";
+  try {
 
-    async function getLatestRegistration() {
-      try {
-        const response = await fetch(
-          `https://sebyzohqyttatlyyzwti.supabase.co/functions/v1/registration_lookup?select=*&order=updated_at.desc&limit=1`,
-          {
-            method: "GET",
-            headers: {
-              "apikey":'sb_publishable_4E5bUe99DWVSETWmI5TaoA_DFnrtXMN',
-              "Authorization": 'Bearer sb_publishable_4E5bUe99DWVSETWmI5TaoA_DFnrtXMN',
-              "Content-Type": "application/json"
-            },
-            cache: "no-store"
-          }
-        );
-
-        if (!response.ok) {
-          throw new Error(await response.text());
-        }
-
-        const data = await response.json();
-
-        document.getElementById("connection").textContent =
-          "Connected to Supabase";
-
-        const display = document.getElementById("registrationDetails");
-
-        if (data.length > 0) {
-          display.textContent = JSON.stringify(data[0], null, 2);
-        } else {
-          display.textContent = "Waiting for registration data...";
-        }
-
-      } catch (error) {
-        document.getElementById("connection").textContent =
-          "Connection error: " + error.message;
+    const response = await fetch(
+      "https://sebyzohqyttatlyyzwti.supabase.co/rest/v1/registration_lookup?select=submission_id,registration_data,updated_at&order=updated_at.desc&limit=1",
+      {
+        method: "GET",
+        headers: {
+          "apikey": sb_publishable_4E5bUe99DWVSETWmI5TaoA_DFnrtXMN,
+          "Authorization": "Bearer " sb_publishable_4E5bUe99DWVSETWmI5TaoA_DFnrtXMN,
+          "Content-Type": "application/json"
+        },
+        cache: "no-store"
       }
+    );
+
+    if (!response.ok) {
+      throw new Error(await response.text());
     }
 
-    getLatestRegistration();
-    setInterval(getLatestRegistration, 3000);
-  </script>
+    const data = await response.json();
+
+    document.getElementById("connection").textContent =
+      "Connected to Supabase";
+
+    if (data.length === 0) {
+      document.getElementById("registrationDetails").textContent =
+        "Waiting for registration data...";
+      return;
+    }
+
+    const registration = data[0];
+
+    if (registration.submission_id === lastSubmission) {
+      return;
+    }
+
+    lastSubmission = registration.submission_id;
+
+    displayRegistration(registration);
+
+    document.getElementById("lastUpdate").textContent =
+      "Last registration received: " +
+      new Date(registration.updated_at).toLocaleString();
+
+  } catch (error) {
+
+    document.getElementById("connection").textContent =
+      "Connection error: " + error.message;
+
+  }
+
+}
+
+function displayRegistration(registration) {
+
+  const container =
+    document.getElementById("registrationDetails");
+
+  container.innerHTML = "";
+
+  function addField(label, value) {
+
+    const field = document.createElement("div");
+    field.className = "field";
+
+    const heading = document.createElement("strong");
+    heading.textContent = label;
+
+    const content = document.createElement("div");
+    content.textContent =
+      typeof value === "object" && value !== null
+        ? JSON.stringify(value, null, 2)
+        : String(value ?? "");
+
+    field.appendChild(heading);
+    field.appendChild(content);
+
+    container.appendChild(field);
+  }
+
+  addField("Submission ID", registration.submission_id);
+
+  const details = registration.registration_data || {};
+
+  Object.entries(details).forEach(([key, value]) => {
+    addField(key.replace(/_/g, " "), value);
+  });
+
+}
+
+// Initial connection
+getLatestRegistration();
+
+// Automatically check every 3 seconds
+setInterval(getLatestRegistration, 3000);
+
+</script>
 
 </body>
 </html>
+
+
